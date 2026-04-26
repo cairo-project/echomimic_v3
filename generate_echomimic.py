@@ -52,7 +52,50 @@ from src.wav2vec2 import Wav2Vec2Model
 _DEFAULT_MODEL_DIR = os.environ.get(
     "ECHOMIMIC_MODEL_DIR", "/fsx/shared/users/landz/models/Echomimic/flash"
 )
+# config/config.yaml is present when running from the repo but not when the
+# package is installed into a worker virtualenv.  The dict below mirrors the
+# file so load_models() works in both cases.
 _DEFAULT_CONFIG_PATH = str(_ECHOMIMIC_ROOT / "config" / "config.yaml")
+_BUNDLED_CONFIG = {
+    "format": "civitai",
+    "pipeline": "Wan",
+    "transformer_additional_kwargs": {
+        "transformer_subpath": "./",
+        "dict_mapping": {"in_dim": "in_channels", "dim": "hidden_size"},
+    },
+    "vae_kwargs": {
+        "vae_subpath": "Wan2.1_VAE.pth",
+        "temporal_compression_ratio": 4,
+        "spatial_compression_ratio": 8,
+    },
+    "text_encoder_kwargs": {
+        "text_encoder_subpath": "models_t5_umt5-xxl-enc-bf16.pth",
+        "tokenizer_subpath": "google/umt5-xxl",
+        "text_length": 512,
+        "vocab": 256384,
+        "dim": 4096,
+        "dim_attn": 4096,
+        "dim_ffn": 10240,
+        "num_heads": 64,
+        "num_layers": 24,
+        "num_buckets": 32,
+        "shared_pos": False,
+        "dropout": 0.0,
+    },
+    "scheduler_kwargs": {
+        "scheduler_subpath": None,
+        "num_train_timesteps": 1000,
+        "shift": 5.0,
+        "use_dynamic_shifting": False,
+        "base_shift": 0.5,
+        "max_shift": 1.15,
+        "base_image_seq_len": 256,
+        "max_image_seq_len": 4096,
+    },
+    "image_encoder_kwargs": {
+        "image_encoder_subpath": "models_clip_open-clip-xlm-roberta-large-vit-huge-14.pth",
+    },
+}
 _DEFAULT_PROMPT = "A person is speaking."
 _DEFAULT_NEGATIVE_PROMPT = (
     "Gesture is bad. Gesture is unclear. Strange and twisted hands. Bad hands. "
@@ -156,7 +199,10 @@ def load_models(
     transformer_ckpt = os.path.join(model_dir, "transformer", "diffusion_pytorch_model.safetensors")
     wav2vec_dir = os.path.join(model_dir, "chinese-wav2vec2-base")
 
-    config = OmegaConf.load(config_path)
+    if config_path and Path(config_path).exists():
+        config = OmegaConf.load(config_path)
+    else:
+        config = OmegaConf.create(_BUNDLED_CONFIG)
     device = set_multi_gpus_devices(ulysses_degree, ring_degree)
 
     # Audio encoder (kept on CPU; small model)
