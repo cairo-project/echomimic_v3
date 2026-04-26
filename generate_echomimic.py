@@ -50,7 +50,7 @@ from src.wan_vae import AutoencoderKLWan
 from src.wav2vec2 import Wav2Vec2Model
 
 _DEFAULT_MODEL_DIR = os.environ.get(
-    "ECHOMIMIC_MODEL_DIR", "/fsx/shared/users/landz/models/Echomimic/flash"
+    "ECHOMIMIC_MODEL_DIR", "/fsx/shared/users/landz/models/Echomimic"
 )
 # config/config.yaml is present when running from the repo but not when the
 # package is installed into a worker virtualenv.  The dict below mirrors the
@@ -165,12 +165,12 @@ def load_models(
     """Load all EchoMimicV3 Flash model weights and return a model bundle dict.
 
     Args:
-        model_dir:            Flash model directory.  Must contain:
+        model_dir:            Echomimic model root.  Must contain:
                                 Wan2.1-Fun-V1.1-1.3B-InP/
-                                chinese-wav2vec2-base/
-                                transformer/diffusion_pytorch_model.safetensors
+                                flash/chinese-wav2vec2-base/
+                                flash/transformer/diffusion_pytorch_model.safetensors
                               Defaults to $ECHOMIMIC_MODEL_DIR or
-                              /fsx/.../Echomimic/flash.
+                              /fsx/.../Echomimic.
         config_path:          Path to config.yaml (default: config/config.yaml
                               next to this file).
         weight_dtype:         "bfloat16" (default) or "float16".
@@ -195,9 +195,11 @@ def load_models(
 
     torch_dtype = torch.bfloat16 if weight_dtype == "bfloat16" else torch.float16
 
+    # Wan2.1 base model lives at the root of model_dir; flash-specific weights
+    # (transformer checkpoint and wav2vec) are in the flash/ subdirectory.
     base_model_path = os.path.join(model_dir, "Wan2.1-Fun-V1.1-1.3B-InP")
-    transformer_ckpt = os.path.join(model_dir, "transformer", "diffusion_pytorch_model.safetensors")
-    wav2vec_dir = os.path.join(model_dir, "chinese-wav2vec2-base")
+    transformer_ckpt = os.path.join(model_dir, "flash", "transformer", "diffusion_pytorch_model.safetensors")
+    wav2vec_dir = os.path.join(model_dir, "flash", "chinese-wav2vec2-base")
 
     if config_path and Path(config_path).exists():
         config = OmegaConf.load(config_path)
