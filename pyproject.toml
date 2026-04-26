@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "echomimic_v3"
+version = "0.1.0"
+description = "EchoMimicV3: Unified Multi-Modal and Multi-Task Human Animation"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1",
+    "torchvision",
+    "diffusers>=0.30.1",
+    "transformers>=4.46.2",
+    "omegaconf>=2.2",
+    "numpy",
+    "opencv-python>=4.8",
+    "einops",
+    "Pillow",
+    "librosa",
+    "moviepy==2.2.1",
+    "pyloudnorm",
+    "safetensors",
+    "decord",
+    "SentencePiece",
+    "torchdiffeq",
+    "torchsde",
+]
+
+[project.scripts]
+generate-echomimic = "generate_echomimic:main"
+
+[tool.setuptools]
+py-modules = ["generate_echomimic"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]

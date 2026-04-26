@@ -1,14 +1,14 @@
 python infer_flash.py \
-    --image_path "/path/to/your/directory/input.jpg" \
-    --audio_path "/path/to/your/directory/audio.wav" \
+    --image_path "/root/repos/DFDmethods/echomimic_v3/datasets/echomimicv3_demos/imgs/03.jpg" \
+    --audio_path "/root/repos/DFDmethods/echomimic_v3/datasets/echomimicv3_demos/audios/2025-07-14-3945.WAV" \
     --prompt "A person is speaking." \
     --num_inference_steps 8 \
     --config_path "config/config.yaml" \
-    --model_name "/path/to/your/directory/Wan2.1-Fun-V1.1-1.3B-InP" \
+    --model_name "/fsx/shared/users/landz/models/Echomimic/Wan2.1-Fun-V1.1-1.3B-InP" \
     --ckpt_idx 50000 \
-    --transformer_path "/path/to/your/directory/flash/transformer/diffusion_pytorch_model.safetensors" \
+    --transformer_path "/fsx/shared/users/landz/models/Echomimic/flash/transformer/diffusion_pytorch_model.safetensors" \
     --save_path "outputs" \
-    --wav2vec_model_dir "/path/to/your/directory/flash/chinese-wav2vec2-base" \
+    --wav2vec_model_dir "/fsx/shared/users/landz/models/Echomimic/flash/chinese-wav2vec2-base" \
     --sampler_name "Flow_Unipc" \
     --video_length 81 \
     --guidance_scale 6.0 \
